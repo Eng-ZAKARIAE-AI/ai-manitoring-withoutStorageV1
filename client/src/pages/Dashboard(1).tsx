@@ -1,0 +1,214 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Sidebar } from "@/components/Sidebar";
+import { TopBar } from "@/components/TopBar";
+import { StatsCard } from "@/components/StatsCard";
+import { EquipmentAreaCard } from "@/components/EquipmentAreaCard";
+import { RecentAlerts } from "@/components/RecentAlerts";
+import { AIAnalysisPanel } from "@/components/AIAnalysisPanel";
+import { useWebSocket } from "@/hooks/useWebSocket";
+import { SystemStats } from "@/types/equipment";
+
+export default function Dashboard() {
+  const [activeSection, setActiveSection] = useState('overview');
+  const [showNotifications, setShowNotifications] = useState(false);
+  
+  const { equipment, alerts, stats: wsStats, isConnected } = useWebSocket();
+  
+  const { data: statsData } = useQuery<SystemStats>({
+    queryKey: ['/api/stats'],
+    refetchInterval: 30000,
+  });
+
+  const stats = wsStats || statsData;
+
+  const formatLastUpdate = () => {
+    return new Date().toLocaleTimeString('fr-FR', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  };
+
+  const getEquipmentByArea = (area: string) => {
+    return equipment.filter(eq => eq.area === area);
+  };
+
+  const criticalAlerts = alerts.filter(alert => 
+    alert.level === 'CRITICAL' && !alert.resolved
+  );
+
+  const systemStatus = isConnected ? "Système opérationnel" : "Connexion en cours...";
+
+  return (
+    <div className="flex h-screen overflow-hidden">
+      <Sidebar
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        systemStatus={systemStatus}
+        lastUpdate={formatLastUpdate()}
+      />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <TopBar
+          equipment={equipment}
+          unreadAlerts={alerts.filter(a => !a.resolved).length}
+          onNotificationsClick={() => setShowNotifications(true)}
+        />
+        
+        <main className="flex-1 overflow-y-auto p-6">
+          {/* Critical Alerts Banner */}
+          {criticalAlerts.length > 0 && (
+            <div className="mb-6 bg-red-900/20 border border-red-500 rounded-lg p-4" data-testid="critical-alerts-banner">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <i className="fas fa-exclamation-triangle text-red-400 text-lg mr-3"></i>
+                  <div>
+                    <h3 className="text-red-400 font-semibold">Alertes Critiques Actives</h3>
+                    <p className="text-red-300 text-sm">
+                      {criticalAlerts.length} équipement{criticalAlerts.length !== 1 ? 's' : ''} en état critique nécessitent une intervention immédiate
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium transition-colors"
+                  data-testid="button-view-critical-alerts"
+                >
+                  Voir détails
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Overview Stats Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <StatsCard
+              title="Disponibilité Globale"
+              value={stats?.globalAvailability || "0%"}
+              subtitle=""
+              icon="fas fa-chart-line"
+              iconColor="bg-green-500/10 text-green-400"
+              trend={{
+                value: "+2.1% vs hier",
+                isPositive: true,
+                icon: "fas fa-arrow-up"
+              }}
+            />
+            
+            <StatsCard
+              title="Incidents Résolus"
+              value={stats?.resolvedIncidents || 0}
+              subtitle="Dernières 24h"
+              icon="fas fa-tools"
+              iconColor="bg-blue-500/10 text-blue-400"
+            />
+            
+            <StatsCard
+              title="Temps Moyen Résolution"
+              value={stats?.avgResolutionTime || "0m"}
+              subtitle="Objectif: 15m"
+              icon="fas fa-stopwatch"
+              iconColor="bg-yellow-500/10 text-yellow-400"
+            />
+            
+            <StatsCard
+              title="Alertes WhatsApp"
+              value={stats?.whatsappAlerts || 0}
+              subtitle="Envoyées aujourd'hui"
+              icon="fab fa-whatsapp"
+              iconColor="bg-green-500/10 text-green-400"
+            />
+          </div>
+
+          {/* Equipment Status by Area */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <EquipmentAreaCard
+              title="Check-in"
+              icon="fas fa-desktop text-blue-400"
+              iconColor="bg-blue-500/10"
+              equipment={getEquipmentByArea('CHECK_IN')}
+              onViewDetails={() => setActiveSection('checkin')}
+            />
+            
+            <EquipmentAreaCard
+              title="Embarquement"
+              icon="fas fa-plane-departure text-green-400"
+              iconColor="bg-green-500/10"
+              equipment={getEquipmentByArea('BOARDING')}
+              onViewDetails={() => setActiveSection('boarding')}
+            />
+            
+            <EquipmentAreaCard
+              title="Backoffice"
+              icon="fas fa-building text-purple-400"
+              iconColor="bg-purple-500/10"
+              equipment={getEquipmentByArea('BACKOFFICE')}
+              onViewDetails={() => setActiveSection('backoffice')}
+            />
+          </div>
+
+          {/* Recent Alerts and AI Analysis */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RecentAlerts
+              alerts={alerts}
+              onViewAll={() => setActiveSection('alerts')}
+            />
+            
+            <AIAnalysisPanel />
+          </div>
+        </main>
+      </div>
+
+      {/* Notification Modal */}
+      {showNotifications && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" data-testid="notification-modal">
+          <div className="bg-dark-surface rounded-xl border border-gray-700 w-full max-w-md mx-4">
+            <div className="p-6 border-b border-gray-700">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-white">Notifications</h3>
+                <button 
+                  className="text-gray-400 hover:text-white"
+                  onClick={() => setShowNotifications(false)}
+                  data-testid="button-close-notifications"
+                >
+                  <i className="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-4 max-h-96 overflow-y-auto">
+              <div className="space-y-3">
+                {alerts.slice(0, 5).map((alert) => (
+                  <div key={alert.id} className="p-3 bg-dark-surface-2 rounded-lg" data-testid={`notification-${alert.id}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className={`text-sm font-medium ${
+                        alert.level === 'CRITICAL' ? 'text-red-400' :
+                        alert.level === 'MAJOR' ? 'text-yellow-400' :
+                        alert.level === 'RESOLVED' ? 'text-green-400' : 'text-blue-400'
+                      }`}>
+                        {alert.level}
+                      </span>
+                      <span className="text-gray-400 text-xs">
+                        {new Date(alert.timestamp).toLocaleTimeString('fr-FR', { 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-white text-sm">{alert.message}</p>
+                    {alert.whatsappSent && (
+                      <div className="flex items-center mt-2 text-xs text-green-400">
+                        <i className="fab fa-whatsapp mr-1"></i>
+                        Envoyé via WhatsApp
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

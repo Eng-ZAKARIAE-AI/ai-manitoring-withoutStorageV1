@@ -7,46 +7,71 @@ interface AIAnalysisResponse {
 
 export class AIService {
   private readonly huggingFaceApiKey: string;
-  private readonly apiUrl = 'https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium';
+  private readonly modelUrls = [
+    'https://api-inference.huggingface.co/models/microsoft/DialoGPT-small',
+    'https://api-inference.huggingface.co/models/gpt2',
+    'https://api-inference.huggingface.co/models/EleutherAI/gpt-neo-125M'
+  ];
 
   constructor() {
     this.huggingFaceApiKey = process.env.HUGGING_FACE_API_KEY || process.env.HF_API_KEY || '';
     if (!this.huggingFaceApiKey) {
       console.warn('Hugging Face API key not found. AI analysis will use fallback logic.');
+    } else {
+      console.log('✅ Hugging Face API key loaded successfully');
     }
   }
 
   async analyzeIncident(equipmentName: string, status: string, logs?: string): Promise<AIAnalysisResponse> {
     if (!this.huggingFaceApiKey) {
+      console.warn(`[AI] No API key available, using fallback for ${equipmentName}`);
       return this.getFallbackAnalysis(equipmentName, status);
     }
 
     try {
-      const prompt = `Analyze airport equipment incident: ${equipmentName} is ${status}. Provide maintenance recommendation and severity assessment.`;
+      console.log(`[AI] Analyzing incident for ${equipmentName} (${status})`);
       
-      const response = await fetch(this.apiUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${this.huggingFaceApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: {
-            max_length: 200,
-            temperature: 0.7,
+      const prompt = `Airport equipment ${equipmentName} status: ${status}. Provide technical maintenance recommendation.`;
+      
+      // Try each model in the fallback chain
+      for (const modelUrl of this.modelUrls) {
+        try {
+          console.log(`[AI] Trying model: ${modelUrl}`);
+          
+          const response = await fetch(modelUrl, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${this.huggingFaceApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              inputs: prompt,
+              parameters: {
+                max_length: 200,
+                temperature: 0.7,
+              }
+            }),
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            console.log(`[AI] Successfully analyzed ${equipmentName} with model: ${modelUrl}`);
+            return this.processAIResponse(result, equipmentName, status);
+          } else {
+            console.warn(`[AI] Model ${modelUrl} failed with status: ${response.status}`);
           }
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Hugging Face API error: ${response.statusText}`);
+        } catch (modelError) {
+          console.warn(`[AI] Model ${modelUrl} failed:`, modelError);
+          continue; // Try next model
+        }
       }
-
-      const result = await response.json();
-      return this.processAIResponse(result, equipmentName, status);
+      
+      // If all models fail, throw error to trigger fallback
+      throw new Error('All AI models failed');
+      
     } catch (error) {
-      console.error('AI analysis failed:', error);
+      console.error(`[AI] All models failed for ${equipmentName}:`, error);
+      console.log(`[AI] Falling back to predefined logic for ${equipmentName}`);
       return this.getFallbackAnalysis(equipmentName, status);
     }
   }

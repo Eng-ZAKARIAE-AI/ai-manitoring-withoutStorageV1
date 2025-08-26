@@ -12,10 +12,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // WebSocket server for real-time updates
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
-  
+
   const connectedClients = new Set<WebSocket>();
 
-  wss.on('connection', (ws) => {
+  wss.on('connection', async (ws) => {
     connectedClients.add(ws);
     console.log('WebSocket client connected');
 
@@ -24,7 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('WebSocket client disconnected');
     });
 
-    // Send initial data
+    // Send initial data (fixed: await now valid)
     sendToClient(ws, 'equipment', await storage.getEquipment());
     sendToClient(ws, 'alerts', await storage.getRecentAlerts(5));
     sendToClient(ws, 'stats', await storage.getSystemStats());
@@ -70,7 +70,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertEquipmentSchema.parse(req.body);
       const equipment = await storage.createEquipment(validatedData);
-      
+
       broadcastToClients('equipment_created', equipment);
       res.status(201).json(equipment);
     } catch (error) {
@@ -86,7 +86,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const { status } = req.body;
-      
+
       const equipment = await storage.updateEquipmentStatus(id, status);
       if (!equipment) {
         return res.status(404).json({ message: "Equipment not found" });
@@ -154,7 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertAlertSchema.parse(req.body);
       const alert = await storage.createAlert(validatedData);
-      
+
       broadcastToClients('new_alert', alert);
       res.status(201).json(alert);
     } catch (error) {
@@ -170,7 +170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const alert = await storage.resolveAlert(id);
-      
+
       if (!alert) {
         return res.status(404).json({ message: "Alert not found" });
       }
@@ -237,20 +237,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Simulate equipment status changes for demo
+  // Simulate equipment status changes for demo - More dynamic
   setInterval(async () => {
     const equipment = await storage.getEquipment();
     if (equipment.length > 0) {
       const randomEquipment = equipment[Math.floor(Math.random() * equipment.length)];
-      if (Math.random() < 0.1) { // 10% chance
+      if (Math.random() < 0.3) { // 30% chance - more frequent changes
         const newStatus = randomEquipment.status === 'UP' ? 
-          (Math.random() < 0.7 ? 'WARNING' : 'DOWN') : 'UP';
+          (Math.random() < 0.6 ? 'WARNING' : 'DOWN') : 'UP';
+
+        await storage.updateEquipmentStatus(randomEquipment.id, newStatus);
+        broadcastToClients('equipment_updated', { ...randomEquipment, status: newStatus });
+        
+        // Update stats dynamically
+        const stats = await storage.getSystemStats();
+        if (stats) {
+          stats.resolvedIncidents += Math.floor(Math.random() * 2);
+          stats.whatsappAlerts += Math.floor(Math.random() * 1);
+          await storage.updateSystemStats(stats);
+          broadcastToClients('stats_updated', stats);
+        }
+      }
+    }
+  }, 10000); // Every 10 seconds - more frequent updates
+
+  // Manual trigger endpoints for testing
+  app.post("/api/simulate/equipment-failure", async (req, res) => {
+    try {
+      const equipment = await storage.getEquipment();
+      const randomEquipment = equipment[Math.floor(Math.random() * equipment.length)];
+      const newStatus = 'DOWN';
+      
+      await storage.updateEquipmentStatus(randomEquipment.id, newStatus);
+      broadcastToClients('equipment_updated', { ...randomEquipment, status: newStatus });
+      
+      res.json({ 
+        message: `Simulated failure for ${randomEquipment.name}`,
+        equipment: { ...randomEquipment, status: newStatus }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to simulate equipment failure" });
+    }
+  });
+
+  app.post("/api/simulate/equipment-recovery", async (req, res) => {
+    try {
+      const equipment = await storage.getEquipment();
+      const downEquipment = equipment.filter(eq => eq.status === 'DOWN' || eq.status === 'WARNING');
+      
+      if (downEquipment.length > 0) {
+        const randomEquipment = downEquipment[Math.floor(Math.random() * downEquipment.length)];
+        const newStatus = 'UP';
         
         await storage.updateEquipmentStatus(randomEquipment.id, newStatus);
         broadcastToClients('equipment_updated', { ...randomEquipment, status: newStatus });
+        
+        res.json({ 
+          message: `Simulated recovery for ${randomEquipment.name}`,
+          equipment: { ...randomEquipment, status: newStatus }
+        });
+      } else {
+        res.json({ message: "No equipment currently down to recover" });
       }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to simulate equipment recovery" });
     }
-  }, 30000); // Every 30 seconds
+  });
+
+  app.post("/api/simulate/critical-alert", async (req, res) => {
+    try {
+      const equipment = await storage.getEquipment();
+      const randomEquipment = equipment[Math.floor(Math.random() * equipment.length)];
+      
+      const alert = await storage.createAlert({
+        equipmentId: randomEquipment.id,
+        level: 'CRITICAL',
+        message: `Simulated critical alert for ${randomEquipment.name} - Immediate attention required`,
+      });
+
+      broadcastToClients('new_alert', alert);
+      res.json({ 
+        message: `Simulated critical alert for ${randomEquipment.name}`,
+        alert
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to simulate critical alert" });
+    }
+  });
 
   return httpServer;
 }

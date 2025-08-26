@@ -19,6 +19,10 @@ export class WhatsAppService {
     
     if (!this.accountSid || !this.authToken) {
       console.warn('Twilio credentials not found. WhatsApp alerts will be simulated.');
+    } else {
+      console.log('✅ Twilio credentials loaded successfully');
+      console.log(`📱 WhatsApp number: ${this.whatsappNumber}`);
+      console.log(`👥 Target numbers: ${this.targetNumbers.length > 0 ? this.targetNumbers.join(', ') : 'None configured'}`);
     }
   }
 
@@ -29,23 +33,40 @@ export class WhatsAppService {
     }
 
     try {
+      console.log(`[WhatsApp] Sending alert for ${alert.equipmentName || 'unknown equipment'}`);
+      
       const twilio = await import('twilio');
       const client = twilio.default(this.accountSid, this.authToken);
 
       const recipients = this.targetNumbers.length > 0 ? this.targetNumbers : [alert.to];
       
+      if (recipients.length === 0) {
+        console.warn('[WhatsApp] No recipients configured, alert not sent');
+        return false;
+      }
+      
+      const messageBody = this.formatAlertMessage(alert);
+      console.log(`[WhatsApp] Message body: ${messageBody.substring(0, 100)}...`);
+      
       for (const recipient of recipients) {
-        await client.messages.create({
-          body: this.formatAlertMessage(alert),
+        console.log(`[WhatsApp] Sending to: ${recipient}`);
+        
+        const message = await client.messages.create({
+          body: messageBody,
           from: this.whatsappNumber,
           to: `whatsapp:${recipient}`,
         });
+        
+        console.log(`[WhatsApp] Message sent successfully, SID: ${message.sid}`);
       }
 
-      console.log(`WhatsApp alert sent successfully to ${recipients.length} recipient(s)`);
+      console.log(`[WhatsApp] ✅ Alert sent successfully to ${recipients.length} recipient(s)`);
       return true;
     } catch (error) {
-      console.error('Failed to send WhatsApp alert:', error);
+      console.error('[WhatsApp] ❌ Failed to send alert:', error);
+      if (error instanceof Error) {
+        console.error('[WhatsApp] Error details:', error.message);
+      }
       return false;
     }
   }
