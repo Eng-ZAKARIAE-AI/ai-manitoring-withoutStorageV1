@@ -26,7 +26,7 @@ git clone https://github.com/votre-username/aeroguard.git
 cd aeroguard
 
 # Ajoutez le repo original comme upstream
-git remote add upstream https://github.com/nourn/aeroguard.git
+git remote add upstream https://github.com/Eng-ZAKARIAE-AI/aeroguard.git
 ```
 
 ### 2. **Installation et Configuration**

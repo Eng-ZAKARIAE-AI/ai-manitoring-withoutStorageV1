@@ -2,6 +2,11 @@
   "name": "aeroguard",
   "version": "1.0.0",
   "description": "🛩️ Système de surveillance intelligente des équipements aéroportuaires avec analyse IA et alertes WhatsApp automatiques",
+  "author": {
+    "name": "ZAKARIAE EL HADDOUCHI",
+    "email": "zakaria.elhaddouchi2004@gmail.com",
+    "url": "https://www.linkedin.com/in/zakariae-el-haddouchi-992474339/"
+  },
   "type": "module",
   "license": "MIT",
   "scripts": {

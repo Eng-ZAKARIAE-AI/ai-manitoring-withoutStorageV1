@@ -2,7 +2,7 @@
 
 **Système de surveillance intelligente des équipements aéroportuaires avec analyse IA et alertes WhatsApp automatiques**
 
-> *Développé avec ❤️ par Nour N. pour assurer la sécurité et l'efficacité des opérations aéroportuaires*
+> *Développé avec ❤️ par ZAKARIAE EL HADDOUCHI pour assurer la sécurité et l'efficacité des opérations aéroportuaires*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
@@ -281,10 +281,11 @@ Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
 
 ## 🆘 Support
 
-- **Documentation**: [Wiki du projet](https://github.com/nourn/aeroguard/wiki)
-- **Issues**: [GitHub Issues](https://github.com/nourn/aeroguard/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/nourn/aeroguard/discussions)
-- **Email**: [nour@example.com](mailto:nour@example.com)
+- **Documentation**: [Wiki du projet](https://github.com/Eng-ZAKARIAE-AI/aeroguard/wiki)
+- **Issues**: [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/aeroguard/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/aeroguard/discussions)
+- **Email**: [zakaria.elhaddouchi2004@gmail.com](mailto:zakaria.elhaddouchi2004@gmail.com)
+- **LinkedIn**: [ZAKARIAE EL HADDOUCHI](https://www.linkedin.com/in/zakariae-el-haddouchi-992474339/)
 
 ### 🚨 Problèmes courants
 - **Configuration API** : Vérifiez vos clés Hugging Face et Twilio

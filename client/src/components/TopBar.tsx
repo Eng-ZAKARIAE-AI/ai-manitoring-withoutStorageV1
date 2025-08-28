@@ -65,7 +65,7 @@ export function TopBar({ equipment, unreadAlerts, onNotificationsClick }: TopBar
           <div className="w-8 h-8 bg-primary-blue rounded-full flex items-center justify-center">
             <i className="fas fa-user text-sm"></i>
           </div>
-          <span className="text-sm text-gray-300" data-testid="user-name">Technicien Ops</span>
+          <span className="text-sm text-gray-300" data-testid="user-name">ZAKARIAE EL HADDOUCHI</span>
         </div>
       </div>
     </header>

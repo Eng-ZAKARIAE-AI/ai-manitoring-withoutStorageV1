@@ -4,12 +4,13 @@
 
 ## 👑 Fondateur et Mainteneur Principal
 
-### **Nour N.** - Fondateur & Lead Developer
+### **ZAKARIAE EL HADDOUCHI** - Fondateur & Lead Developer
 - 🚀 **Rôle** : Architecture, développement full-stack, IA
 - 🎯 **Expertise** : React, Node.js, TypeScript, IA/ML
 - 🌟 **Contribution** : Création du projet, architecture système, intégration IA
-- 📧 **Contact** : [nour@example.com](mailto:nour@example.com)
-- 🔗 **GitHub** : [@nourn](https://github.com/nourn)
+- 📧 **Contact** : [zakaria.elhaddouchi2004@gmail.com](mailto:zakaria.elhaddouchi2004@gmail.com)
+- 🔗 **LinkedIn** : [ZAKARIAE EL HADDOUCHI](https://www.linkedin.com/in/zakariae-el-haddouchi-992474339/)
+- 🔗 **GitHub** : [@Eng-ZAKARIAE-AI](https://github.com/Eng-ZAKARIAE-AI)
 
 ## 🏆 Contributeurs Actifs
 
@@ -117,9 +118,9 @@ Nous nous engageons à maintenir un environnement accueillant et respectueux. To
 
 ## 📞 Besoin d'Aide ?
 
-- **Discussions** : [GitHub Discussions](https://github.com/nourn/aeroguard/discussions)
-- **Issues** : [GitHub Issues](https://github.com/nourn/aeroguard/issues)
-- **Email** : [nour@example.com](mailto:nour@example.com)
+- **Discussions** : [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/aeroguard/discussions)
+- **Issues** : [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/aeroguard/issues)
+- **Email** : [zakaria.elhaddouchi2004@gmail.com](mailto:zakaria.elhaddouchi2004@gmail.com)
 - **Documentation** : Voir `CONTRIBUTING.md`
 
 ## 🙏 Remerciements Spéciaux

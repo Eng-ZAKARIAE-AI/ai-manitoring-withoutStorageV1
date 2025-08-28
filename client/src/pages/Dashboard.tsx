@@ -148,13 +148,77 @@ export default function Dashboard() {
           </div>
 
           {/* Recent Alerts and AI Analysis */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <RecentAlerts
               alerts={alerts}
               onViewAll={() => setActiveSection('alerts')}
             />
             
             <AIAnalysisPanel />
+          </div>
+
+          {/* About Section */}
+          <div className="bg-dark-surface-2 border border-gray-700 rounded-lg p-6">
+            <div className="flex items-center mb-4">
+              <i className="fas fa-user-circle text-primary-blue text-2xl mr-3"></i>
+              <h3 className="text-lg font-semibold text-white">À propos du Développeur</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="text-primary-blue font-medium mb-2">ZAKARIAE EL HADDOUCHI</h4>
+                <p className="text-gray-300 text-sm mb-3">
+                  Développeur Full-Stack passionné par l'IA et la surveillance en temps réel. 
+                  Créateur d'AeroGuard, un système innovant de surveillance intelligente des équipements aéroportuaires.
+                </p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center text-gray-400">
+                    <i className="fas fa-envelope w-4 mr-2"></i>
+                    <a href="mailto:zakaria.elhaddouchi2004@gmail.com" className="text-primary-blue hover:underline">
+                      zakaria.elhaddouchi2004@gmail.com
+                    </a>
+                  </div>
+                  <div className="flex items-center text-gray-400">
+                    <i className="fab fa-linkedin w-4 mr-2"></i>
+                    <a href="https://www.linkedin.com/in/zakariae-el-haddouchi-992474339/" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       className="text-primary-blue hover:underline">
+                      ZAKARIAE EL HADDOUCHI sur LinkedIn
+                    </a>
+                  </div>
+                  <div className="flex items-center text-gray-400">
+                    <i className="fab fa-github w-4 mr-2"></i>
+                    <a href="https://github.com/Eng-ZAKARIAE-AI" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       className="text-primary-blue hover:underline">
+                      @Eng-ZAKARIAE-AI sur GitHub
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-dark-surface rounded-lg p-4">
+                <h5 className="text-white font-medium mb-3">Technologies Utilisées</h5>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="flex items-center text-gray-300">
+                    <i className="fab fa-react text-blue-400 w-4 mr-2"></i>
+                    React + TypeScript
+                  </div>
+                  <div className="flex items-center text-gray-300">
+                    <i className="fab fa-node-js text-green-400 w-4 mr-2"></i>
+                    Node.js + Express
+                  </div>
+                  <div className="flex items-center text-gray-300">
+                    <i className="fas fa-brain text-purple-400 w-4 mr-2"></i>
+                    IA Hugging Face
+                  </div>
+                  <div className="flex items-center text-gray-300">
+                    <i className="fab fa-whatsapp text-green-400 w-4 mr-2"></i>
+                    WhatsApp Twilio
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </main>
       </div>

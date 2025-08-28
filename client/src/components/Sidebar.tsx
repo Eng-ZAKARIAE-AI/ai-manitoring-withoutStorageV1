@@ -23,7 +23,7 @@ export function Sidebar({ activeSection, onSectionChange, systemStatus, lastUpda
       {/* Logo and Title */}
       <div className="flex items-center justify-center h-16 border-b border-gray-700 bg-dark-surface-2">
         <i className="fas fa-plane text-primary-blue text-2xl mr-3"></i>
-        <h1 className="text-xl font-bold text-white">Airport AI Monitor</h1>
+        <h1 className="text-xl font-bold text-white">AeroGuard</h1>
       </div>
       
       {/* Navigation Menu */}
