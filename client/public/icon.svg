@@ -1,0 +1,86 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#gradient-bg)" stroke="url(#gradient-border)" stroke-width="8"/>
+  
+  <!-- Airport Tower -->
+  <path d="M 180 320 L 180 200 L 220 200 L 220 180 L 240 180 L 240 200 L 280 200 L 280 180 L 300 180 L 300 200 L 340 200 L 340 320 L 180 320 Z" fill="url(#gradient-tower)"/>
+  
+  <!-- Tower Windows -->
+  <rect x="200" y="220" width="20" height="20" rx="2" fill="url(#gradient-window)"/>
+  <rect x="260" y="220" width="20" height="20" rx="2" fill="url(#gradient-window)"/>
+  <rect x="200" y="260" width="20" height="20" rx="2" fill="url(#gradient-window)"/>
+  <rect x="260" y="260" width="20" height="20" rx="2" fill="url(#gradient-window)"/>
+  <rect x="200" y="300" width="20" height="20" rx="2" fill="url(#gradient-window)"/>
+  <rect x="260" y="300" width="20" height="20" rx="2" fill="url(#gradient-window)"/>
+  
+  <!-- AI Brain Symbol -->
+  <circle cx="256" cy="140" r="40" fill="url(#gradient-brain)"/>
+  <path d="M 236 130 Q 256 120 276 130 Q 276 150 256 160 Q 236 150 236 130 Z" fill="url(#gradient-brain-inner)"/>
+  <circle cx="246" cy="135" r="3" fill="white"/>
+  <circle cx="266" cy="135" r="3" fill="white"/>
+  <path d="M 246 145 Q 256 150 266 145" stroke="white" stroke-width="2" fill="none"/>
+  
+  <!-- Equipment Monitoring Lines -->
+  <path d="M 160 280 Q 140 260 120 280" stroke="url(#gradient-line)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M 160 300 Q 140 320 120 300" stroke="url(#gradient-line)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M 360 280 Q 380 260 400 280" stroke="url(#gradient-line)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M 360 300 Q 380 320 400 300" stroke="url(#gradient-line)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  
+  <!-- Data Points -->
+  <circle cx="120" cy="280" r="6" fill="url(#gradient-data)"/>
+  <circle cx="120" cy="300" r="6" fill="url(#gradient-data)"/>
+  <circle cx="400" cy="280" r="6" fill="url(#gradient-data)"/>
+  <circle cx="400" cy="300" r="6" fill="url(#gradient-data)"/>
+  
+  <!-- Status Indicators -->
+  <circle cx="256" cy="380" r="15" fill="url(#gradient-status)"/>
+  <path d="M 248 375 L 256 383 L 264 375" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Gradients -->
+  <defs>
+    <linearGradient id="gradient-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e293b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-tower" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#475569;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#334155;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-window" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-brain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#a855f7;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-brain-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#c084fc;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-line" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-data" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="gradient-status" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+</svg>

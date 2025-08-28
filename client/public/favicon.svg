@@ -1,0 +1,15 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="16" cy="16" r="15" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+  
+  <!-- Simplified Airport Tower -->
+  <path d="M 11 20 L 11 12.5 L 13.75 12.5 L 13.75 11.25 L 15 11.25 L 15 12.5 L 17.5 12.5 L 17.5 11.25 L 18.75 11.25 L 18.75 12.5 L 21.25 12.5 L 21.25 20 L 11 20 Z" fill="#475569"/>
+  
+  <!-- AI Brain Symbol -->
+  <circle cx="16" cy="9" r="2.5" fill="#8b5cf6"/>
+  <circle cx="15" cy="8.5" r="0.5" fill="white"/>
+  <circle cx="17" cy="8.5" r="0.5" fill="white"/>
+  
+  <!-- Status Indicator -->
+  <circle cx="16" cy="24" r="2" fill="#10b981"/>
+</svg>
