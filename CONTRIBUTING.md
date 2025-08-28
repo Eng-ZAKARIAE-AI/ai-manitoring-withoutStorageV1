@@ -239,9 +239,9 @@ Tous les contributeurs seront reconnus dans :
 
 ## 📞 Besoin d'Aide ?
 
-- **Discussions** : [GitHub Discussions](https://github.com/nourn/aeroguard/discussions)
-- **Issues** : [GitHub Issues](https://github.com/nourn/aeroguard/issues)
-- **Email** : [nour@example.com](mailto:nour@example.com)
+- **Discussions** : [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/discussions)
+- **Issues** : [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/issues)
+- **Email** : [zakaria.elhaddouchi2004@gmail.com](mailto:zakaria.elhaddouchi2004@gmail.com)
 
 ## 🙏 Remerciements
 

@@ -118,8 +118,8 @@ Nous nous engageons à maintenir un environnement accueillant et respectueux. To
 
 ## 📞 Besoin d'Aide ?
 
-- **Discussions** : [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/aeroguard/discussions)
-- **Issues** : [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/aeroguard/issues)
+- **Discussions** : [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/discussions)
+- **Issues** : [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/issues)
 - **Email** : [zakaria.elhaddouchi2004@gmail.com](mailto:zakaria.elhaddouchi2004@gmail.com)
 - **Documentation** : Voir `CONTRIBUTING.md`
 

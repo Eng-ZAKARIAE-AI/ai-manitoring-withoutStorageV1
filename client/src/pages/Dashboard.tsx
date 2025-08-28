@@ -167,7 +167,8 @@ export default function Dashboard() {
               <div>
                 <h4 className="text-primary-blue font-medium mb-2">ZAKARIAE EL HADDOUCHI</h4>
                 <p className="text-gray-300 text-sm mb-3">
-                  Développeur Full-Stack passionné par l'IA et la surveillance en temps réel. 
+                  Ingénieur en Intelligence Artificielle & et Développeur Full-Stack
+                  passionné par l'IA et la surveillance en temps réel. 
                   Créateur d'AeroGuard, un système innovant de surveillance intelligente des équipements aéroportuaires.
                 </p>
                 <div className="space-y-2 text-sm">
@@ -188,7 +189,7 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-center text-gray-400">
                     <i className="fab fa-github w-4 mr-2"></i>
-                    <a href="https://github.com/Eng-ZAKARIAE-AI" 
+                    <a href="https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring" 
                        target="_blank" 
                        rel="noopener noreferrer"
                        className="text-primary-blue hover:underline">

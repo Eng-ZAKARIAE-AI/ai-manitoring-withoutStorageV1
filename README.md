@@ -31,7 +31,7 @@
 
 1. **Cloner le projet**
 ```bash
-git clone https://github.com/your-username/aeroguard.git
+git clone https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring.git
 cd aeroguard
 ```
 
@@ -281,9 +281,9 @@ Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
 
 ## 🆘 Support
 
-- **Documentation**: [Wiki du projet](https://github.com/Eng-ZAKARIAE-AI/aeroguard/wiki)
-- **Issues**: [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/aeroguard/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/aeroguard/discussions)
+- **Documentation**: [Wiki du projet](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/wiki)
+- **Issues**: [GitHub Issues](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Eng-ZAKARIAE-AI/airport-ai-monitoring/discussions)
 - **Email**: [zakaria.elhaddouchi2004@gmail.com](mailto:zakaria.elhaddouchi2004@gmail.com)
 - **LinkedIn**: [ZAKARIAE EL HADDOUCHI](https://www.linkedin.com/in/zakariae-el-haddouchi-992474339/)
 
