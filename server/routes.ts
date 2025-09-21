@@ -1,12 +1,23 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
-import { storage } from "./storage";
+import { postgresStorage as storage } from "./storage-postgres";
+import { checkDatabaseConnection } from "./database";
 import { aiService } from "./services/aiService";
 import { whatsappService } from "./services/whatsappService";
+import { sitaEamService } from "./services/sitaEamService";
 import { insertEquipmentSchema, insertAlertSchema } from "@shared/schema";
+import monitoringRoutes from "./routes/monitoring";
+import { monitoringService } from "./services/MonitoringService";
+import { eventBus, SystemEvents } from "./services/EventBus";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Check database connection on startup
+  const dbConnected = await checkDatabaseConnection();
+  if (!dbConnected) {
+    console.warn('⚠️ Database connection failed, but continuing with in-memory fallback');
+  }
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates
@@ -16,18 +27,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   wss.on('connection', async (ws) => {
     connectedClients.add(ws);
-    console.log('🔌 WebSocket client connected');
+    console.log(`🔌 WebSocket client connected. Total clients: ${connectedClients.size}`);
+    
+    // Enregistrer la connexion WebSocket
+    monitoringService.recordWebSocketConnection();
 
     ws.on('close', () => {
       connectedClients.delete(ws);
-      console.log('🔌 WebSocket client disconnected');
+      console.log(`🔌 WebSocket client disconnected. Total clients: ${connectedClients.size}`);
+      
+      // Enregistrer la déconnexion WebSocket
+      monitoringService.recordWebSocketDisconnection();
+    });
+
+    ws.on('message', (message) => {
+      // Enregistrer les messages reçus
+      monitoringService.recordWebSocketMessageReceived();
     });
 
     // Send initial data
     try {
-      sendToClient(ws, 'equipment', await storage.getEquipment());
-      sendToClient(ws, 'alerts', await storage.getRecentAlerts(5));
-      sendToClient(ws, 'stats', await storage.getSystemStats());
+      console.log('📤 Sending initial WebSocket data to new client');
+      const initialEquipment = await storage.getEquipment();
+      const initialAlerts = await storage.getRecentAlerts(5);
+      const initialStats = await storage.getSystemStats();
+      
+      console.log(`📋 Initial data: ${initialEquipment.length} equipment, ${initialAlerts.length} alerts, stats: ${!!initialStats}`);
+      
+      sendToClient(ws, 'equipment', initialEquipment);
+      sendToClient(ws, 'alerts', initialAlerts);
+      sendToClient(ws, 'stats', initialStats);
+      
+      console.log('✅ Initial WebSocket data sent successfully');
     } catch (error) {
       console.error('❌ Failed to send initial WebSocket data:', error);
     }
@@ -35,21 +66,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   function broadcastToClients(event: string, data: any) {
     const message = JSON.stringify({ event, data });
+    const clientCount = connectedClients.size;
+    
+    console.log(`📡 Broadcasting ${event} to ${clientCount} WebSocket clients`);
+    
+    let sentCount = 0;
     connectedClients.forEach(client => {
       if (client.readyState === WebSocket.OPEN) {
-        client.send(message);
+        try {
+          client.send(message);
+          sentCount++;
+          // Enregistrer les messages envoyés
+          monitoringService.recordWebSocketMessageSent();
+        } catch (error) {
+          console.error(`❌ Failed to send ${event} to WebSocket client:`, error);
+        }
       }
     });
+    
+    console.log(`✅ Successfully sent ${event} to ${sentCount}/${clientCount} clients`);
   }
 
   async function sendToClient(client: WebSocket, event: string, data: any) {
     if (client.readyState === WebSocket.OPEN) {
       try {
         const resolvedData = await Promise.resolve(data);
-        client.send(JSON.stringify({ event, data: resolvedData }));
+        const message = JSON.stringify({ event, data: resolvedData });
+        client.send(message);
+        console.log(`📤 Sent ${event} to individual client`);
       } catch (error) {
         console.error(`❌ Failed to send ${event} to WebSocket client:`, error);
       }
+    } else {
+      console.warn(`⚠️ WebSocket client not ready for ${event}. State: ${client.readyState}`);
     }
   }
 
@@ -451,19 +500,344 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // EAM Dashboard Integration API
+  app.post("/api/eam/webhook", async (req, res) => {
+    try {
+      const { equipmentId, status, message, level, metadata } = req.body;
+      
+      console.log(`🔗 EAM Webhook received for equipment: ${equipmentId}`);
+      console.log(`   Status: ${status}, Level: ${level}, Message: ${message}`);
+      
+      // Validate required fields
+      if (!equipmentId || !status) {
+        return res.status(400).json({ 
+          message: "Missing required fields: equipmentId and status are required" 
+        });
+      }
+
+      // Update equipment status
+      const updatedEquipment = await storage.updateEquipmentStatus(equipmentId, status, metadata);
+      
+      // Create alert if status indicates an issue
+      if (status === 'DOWN' || status === 'WARNING') {
+        const alertData = {
+          equipmentId,
+          level: level || 'MINOR',
+          message: message || `Equipment ${equipmentId} status changed to ${status}`,
+        };
+        
+        const alert = await storage.createAlert(alertData);
+        broadcastToClients('alert_created', alert);
+        console.log(`⚠️ Alert created for EAM event: ${alert.id}`);
+      }
+
+      // Broadcast equipment update to connected clients
+      broadcastToClients('equipment_updated', updatedEquipment);
+      
+      console.log(`✅ EAM webhook processed successfully for equipment: ${equipmentId}`);
+      res.json({ 
+        success: true, 
+        message: "EAM event processed",
+        equipment: updatedEquipment 
+      });
+      
+    } catch (error) {
+      console.error('❌ EAM webhook processing failed:', error);
+      res.status(500).json({ 
+        message: "Failed to process EAM event",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // EAM Dashboard Data Retrieval API
+  app.get("/api/eam/status", async (req, res) => {
+    try {
+      const { area, type, status } = req.query;
+      
+      console.log(`📊 EAM Status request - Area: ${area}, Type: ${type}, Status: ${status}`);
+      
+      let equipment = await storage.getEquipment();
+      
+      // Filter by area if specified
+      if (area && area !== 'all') {
+        equipment = equipment.filter(eq => eq.area === area);
+      }
+      
+      // Filter by type if specified
+      if (type && type !== 'all') {
+        equipment = equipment.filter(eq => eq.type === type);
+      }
+      
+      // Filter by status if specified
+      if (status && status !== 'all') {
+        equipment = equipment.filter(eq => eq.status === status);
+      }
+      
+      // Get system stats
+      const stats = await storage.getSystemStats();
+      
+      const response = {
+        timestamp: new Date().toISOString(),
+        equipment: equipment,
+        summary: {
+          total: equipment.length,
+          up: equipment.filter(eq => eq.status === 'UP').length,
+          down: equipment.filter(eq => eq.status === 'DOWN').length,
+          warning: equipment.filter(eq => eq.status === 'WARNING').length,
+          offline: equipment.filter(eq => eq.status === 'OFFLINE').length,
+        },
+        systemStats: stats
+      };
+      
+      console.log(`✅ EAM Status data sent: ${equipment.length} equipment items`);
+      res.json(response);
+      
+    } catch (error) {
+      console.error('❌ Failed to fetch EAM status:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch EAM status",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // SITA EAM Dashboard Integration Routes
+  app.get("/api/sita-eam/status", async (req, res) => {
+    try {
+      const { area, type } = req.query;
+      
+      console.log(`🔗 SITA EAM Status request - Area: ${area}, Type: ${type}`);
+      
+      // Fetch data from SITA EAM dashboard
+      const equipment = await sitaEamService.getEquipmentStatus(
+        area as string, 
+        type as string
+      );
+      
+      // Get alerts from SITA EAM
+      const alerts = await sitaEamService.getAlerts(10);
+      
+      const response = {
+        timestamp: new Date().toISOString(),
+        source: 'SITA EAM Dashboard',
+        dashboardUrl: 'https://prd-eam.dashboard.sita.aero/ndr/desktop',
+        equipment: equipment,
+        alerts: alerts,
+        summary: {
+          total: equipment.length,
+          up: equipment.filter(eq => eq.status === 'UP').length,
+          down: equipment.filter(eq => eq.status === 'DOWN').length,
+          warning: equipment.filter(eq => eq.status === 'WARNING').length,
+          offline: equipment.filter(eq => eq.status === 'OFFLINE').length,
+        }
+      };
+      
+      console.log(`✅ SITA EAM Status data sent: ${equipment.length} equipment items, ${alerts.length} alerts`);
+      res.json(response);
+      
+    } catch (error) {
+      console.error('❌ Failed to fetch SITA EAM status:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch SITA EAM status",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.post("/api/sita-eam/sync", async (req, res) => {
+    try {
+      const { area, type } = req.body;
+      
+      console.log(`🔄 SITA EAM Sync request - Area: ${area}, Type: ${type}`);
+      
+      // Fetch latest data from SITA EAM
+      const sitaEquipment = await sitaEamService.getEquipmentStatus(area, type);
+      const sitaAlerts = await sitaEamService.getAlerts(50);
+      
+      // Sync equipment data to local storage
+      let syncedCount = 0;
+      for (const sitaEq of sitaEquipment) {
+        try {
+          // Check if equipment exists locally
+          const existing = await storage.getEquipmentById(sitaEq.id);
+          
+          if (existing) {
+            // Update existing equipment
+            await storage.updateEquipmentStatus(sitaEq.id, sitaEq.status, sitaEq.metadata);
+            syncedCount++;
+          } else {
+            // Create new equipment
+            await storage.createEquipment({
+              name: sitaEq.name,
+              type: sitaEq.type,
+              area: sitaEq.area,
+              location: sitaEq.location,
+              status: sitaEq.status,
+              uptime: sitaEq.uptime,
+              metadata: sitaEq.metadata,
+            });
+            syncedCount++;
+          }
+        } catch (syncError) {
+          console.error(`❌ Failed to sync equipment ${sitaEq.id}:`, syncError);
+        }
+      }
+      
+      // Sync alerts
+      let alertCount = 0;
+      for (const sitaAlert of sitaAlerts) {
+        try {
+          await storage.createAlert({
+            equipmentId: sitaAlert.equipmentId,
+            level: sitaAlert.level,
+            message: sitaAlert.message,
+          });
+          alertCount++;
+        } catch (syncError) {
+          console.error(`❌ Failed to sync alert ${sitaAlert.id}:`, syncError);
+        }
+      }
+      
+      // Broadcast updates to connected clients
+      broadcastToClients('sita_eam_sync_completed', {
+        equipmentSynced: syncedCount,
+        alertsSynced: alertCount,
+        timestamp: new Date().toISOString()
+      });
+      
+      console.log(`✅ SITA EAM Sync completed: ${syncedCount} equipment, ${alertCount} alerts`);
+      res.json({
+        success: true,
+        message: "SITA EAM sync completed",
+        equipmentSynced: syncedCount,
+        alertsSynced: alertCount,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('❌ SITA EAM sync failed:', error);
+      res.status(500).json({ 
+        message: "Failed to sync with SITA EAM",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get("/api/sita-eam/test-connection", async (req, res) => {
+    try {
+      console.log('🔗 Testing SITA EAM connection...');
+      
+      const isConnected = await sitaEamService.testConnection();
+      
+      if (isConnected) {
+        console.log('✅ SITA EAM connection test successful');
+        res.json({
+          success: true,
+          message: "SITA EAM connection successful",
+          dashboardUrl: 'https://prd-eam.dashboard.sita.aero/ndr/desktop',
+          timestamp: new Date().toISOString()
+        });
+      } else {
+        console.log('❌ SITA EAM connection test failed');
+        res.status(503).json({
+          success: false,
+          message: "SITA EAM connection failed",
+          dashboardUrl: 'https://prd-eam.dashboard.sita.aero/ndr/desktop',
+          timestamp: new Date().toISOString()
+        });
+      }
+      
+    } catch (error) {
+      console.error('❌ SITA EAM connection test error:', error);
+      res.status(500).json({ 
+        message: "SITA EAM connection test error",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Equipment status monitoring (real-time updates)
   setInterval(async () => {
     try {
       const equipment = await storage.getEquipment();
       if (equipment.length > 0) {
-        // Only update if there are actual status changes (not random simulation)
-        // This would typically be replaced with real equipment monitoring
-        console.log(`📊 Equipment status check: ${equipment.length} items monitored`);
+        // Simulate real-time equipment status changes
+        const randomEquipment = equipment[Math.floor(Math.random() * equipment.length)];
+        const possibleStatuses = ['UP', 'DOWN', 'WARNING', 'OFFLINE'];
+        const currentStatus = randomEquipment.status;
+        
+        // Only change status occasionally (20% chance) to simulate real scenarios
+        if (Math.random() < 0.2) {
+          const newStatus = possibleStatuses[Math.floor(Math.random() * possibleStatuses.length)];
+          
+          if (newStatus !== currentStatus) {
+            console.log(`🔄 Simulating status change: ${randomEquipment.name} ${currentStatus} → ${newStatus}`);
+            
+            // Update equipment status
+            const updatedEquipment = await storage.updateEquipmentStatus(randomEquipment.id, newStatus);
+            
+            if (updatedEquipment) {
+              // Broadcast the update to all connected clients
+              broadcastToClients('equipment_updated', updatedEquipment);
+              
+              // Create alert for status changes
+              if (newStatus === 'DOWN' || newStatus === 'WARNING') {
+                const alertLevel = newStatus === 'DOWN' ? 'CRITICAL' : 'MAJOR';
+                const alert = await storage.createAlert({
+                  equipmentId: randomEquipment.id,
+                  level: alertLevel,
+                  message: `${randomEquipment.name} est ${newStatus} - ${randomEquipment.location}`,
+                });
+                
+                // Broadcast new alert
+                broadcastToClients('new_alert', alert);
+                
+                // Update system stats
+                const stats = await storage.getSystemStats();
+                if (stats) {
+                  broadcastToClients('stats', stats);
+                }
+              }
+            }
+          }
+        }
+        
+        // Update uptime values periodically
+        equipment.forEach(async (eq) => {
+          if (eq.status === 'UP') {
+            const currentUptime = parseFloat(eq.uptime.replace('%', ''));
+            const newUptime = Math.max(95, currentUptime + (Math.random() - 0.5) * 2);
+            eq.uptime = `${newUptime.toFixed(1)}%`;
+            eq.lastUpdate = new Date();
+            
+            // Broadcast equipment update
+            broadcastToClients('equipment_updated', eq);
+          }
+        });
+        
+        console.log(`📊 Equipment status check: ${equipment.length} items monitored, WebSocket clients: ${connectedClients.size}`);
       }
     } catch (error) {
       console.error('❌ Equipment status monitoring failed:', error);
     }
-  }, 30000); // Every 30 seconds
+  }, 10000); // Every 10 seconds for more frequent updates
+
+  // Monitoring routes
+  app.use('/api/monitoring', monitoringRoutes);
+
+  // Event listeners for monitoring
+  eventBus.onEvent(SystemEvents.EQUIPMENT_STATUS_CHANGED, (data) => {
+    console.log('📊 Equipment status changed:', data);
+  });
+
+  eventBus.onEvent(SystemEvents.EQUIPMENT_ALERT_CREATED, (data) => {
+    console.log('🚨 Equipment alert created:', data);
+  });
+
+  eventBus.onEvent(SystemEvents.SITA_DATA_SYNCED, (data) => {
+    console.log('🔄 SITA data synced:', data);
+  });
 
   return httpServer;
 }

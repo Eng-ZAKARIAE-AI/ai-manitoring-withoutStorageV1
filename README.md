@@ -25,6 +25,7 @@
 
 - Node.js 18+ 
 - npm ou yarn
+- PostgreSQL 15+ (ou Docker)
 - Clés API Hugging Face et Twilio
 
 ### Installation
@@ -45,8 +46,25 @@ npm install
 cp env.example .env
 ```
 
-4. **Remplir les variables d'environnement**
+4. **Configurer PostgreSQL**
+```bash
+# Option A: Docker (Recommandé)
+docker-compose up postgres -d
+
+# Option B: Installation locale
+# Installer PostgreSQL et créer la base de données
+```
+
+5. **Configurer la base de données**
+```bash
+npm run db:setup
+```
+
+6. **Remplir les variables d'environnement**
 ```env
+# Base de données PostgreSQL
+DATABASE_URL=postgresql://aeroguard_user:aeroguard_password@localhost:5432/aeroguard_db
+
 # AI Analysis - Hugging Face API
 HUGGING_FACE_API_KEY=your_hugging_face_api_key_here
 
@@ -61,7 +79,7 @@ PORT=5000
 NODE_ENV=development
 ```
 
-5. **Lancer l'application**
+7. **Lancer l'application**
 ```bash
 npm run dev
 ```

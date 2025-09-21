@@ -51,6 +51,56 @@ export class MemStorage implements IStorage {
 
     defaultEquipment.forEach(eq => this.equipment.set(eq.id, eq));
 
+    // Initialize default alerts
+    const defaultAlerts: Alert[] = [
+      {
+        id: '1',
+        equipmentId: '2',
+        equipmentName: 'BTB-C05',
+        level: 'CRITICAL',
+        message: 'Équipement BTB-C05 en panne - Écran noir détecté',
+        timestamp: new Date(Date.now() - 1000 * 60 * 30), // 30 minutes ago
+        resolved: 0,
+        whatsappSent: 1,
+        aiAnalysis: 'Analyse IA: Problème probable de carte graphique ou d\'alimentation. Recommandation: Vérifier les connexions et redémarrer l\'équipement.',
+      },
+      {
+        id: '2',
+        equipmentId: '5',
+        equipmentName: 'DCP-G08',
+        level: 'MAJOR',
+        message: 'Équipement DCP-G08 - Imprimante en erreur',
+        timestamp: new Date(Date.now() - 1000 * 60 * 15), // 15 minutes ago
+        resolved: 0,
+        whatsappSent: 0,
+        aiAnalysis: 'Analyse IA: Erreur d\'impression probablement due à un bourrage papier. Recommandation: Vérifier le bac d\'impression et nettoyer les rouleaux.',
+      },
+      {
+        id: '3',
+        equipmentId: '1',
+        equipmentName: 'ATB-C01',
+        level: 'MINOR',
+        message: 'Équipement ATB-C01 - Performance dégradée',
+        timestamp: new Date(Date.now() - 1000 * 60 * 5), // 5 minutes ago
+        resolved: 0,
+        whatsappSent: 0,
+        aiAnalysis: 'Analyse IA: Utilisation CPU élevée détectée. Recommandation: Redémarrer l\'application ou l\'équipement si nécessaire.',
+      },
+      {
+        id: '4',
+        equipmentId: '3',
+        equipmentName: 'MSR-C03',
+        level: 'RESOLVED',
+        message: 'Équipement MSR-C03 - Problème résolu',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60), // 1 hour ago
+        resolved: 1,
+        whatsappSent: 1,
+        aiAnalysis: 'Analyse IA: Problème de connexion réseau résolu automatiquement.',
+      },
+    ];
+
+    defaultAlerts.forEach(alert => this.alerts.set(alert.id, alert));
+
     // Initialize system stats
     this.stats = {
       id: '1',
